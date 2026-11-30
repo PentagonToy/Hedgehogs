@@ -28,7 +28,7 @@ def comparison(font_family='serif'):
            xlabel='Measured Sound Pressure Level (dB)',
            ylabel='Predicted Sound Pressure Level (dB)')
     hdg.plots.square(True)
-    legend = hdg.plots.legend(domain='outside', loc='upper center', ncol=3)
+    legend = hdg.plots.legend(placement='outside', loc='upper center', ncols=3)
     return fig, ax, legend
 
 
@@ -77,8 +77,8 @@ def test_default_outside_legend_fits_available_canvas(shared, location, font_fam
     fig, ax = plt.subplots(figsize=(4.48, 4.4))
     for i in range(3):
         ax.plot([0, 1], [i, i+1], label=['Linear Regression', 'Neural Network', 'Ideal Prediction'][i])
-    legend = hdg.plots.legend(domain='outside', loc=location,
-                              ncol=3 if location.startswith(('upper', 'lower')) else 1, shared=shared)
+    legend = hdg.plots.legend(placement='outside', loc=location,
+                              ncols=3 if location.startswith(('upper', 'lower')) else 1, shared=shared)
     prepare(fig)
     bounds = legend.get_window_extent(fig.canvas.get_renderer())
     assert fig.bbox.contains(*bounds.get_points()[0])
@@ -142,7 +142,7 @@ def test_bounded_layout_combinations(font_family, size, labels, ncols, location,
         ax.plot(x, x + i, label=name)
     ax.set(xlim=(0, 1), ylim=(-1, 4), xlabel=labels[0], ylabel=labels[1])
     hdg.plots.square(square)
-    legend = hdg.plots.legend(domain='outside', loc=location, ncol=ncols, shared=shared)
+    legend = hdg.plots.legend(placement='outside', loc=location, ncols=ncols, shared=shared)
     prepare(fig)
     renderer = fig.canvas.get_renderer()
     boxes = [artist.get_window_extent(renderer)

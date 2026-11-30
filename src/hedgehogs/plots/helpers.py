@@ -1,8 +1,10 @@
 """Explicit adjustments to existing Matplotlib figures and axes."""
 
+from typing import Any, Literal
+
 import matplotlib.pyplot as plt
-import matplotlib.ticker as mticker
-from typing import Any
+from matplotlib.axes import Axes
+from matplotlib.ticker import AutoMinorLocator
 
 
 def _to_axes_list(ax):
@@ -31,7 +33,7 @@ def square(enabled: bool = True, *, ax: Any = None) -> None:
         axes.set_box_aspect(1 if enabled else None)
 
 
-def apply_grid(ax=None, axis="both"):
+def grid(*, ax: Axes | None = None, axis: Literal["x", "y", "both"] = "both") -> None:
     """Add a dotted major grid beneath the data on the selected axes."""
     if ax is None:
         ax = plt.gca()
@@ -40,56 +42,26 @@ def apply_grid(ax=None, axis="both"):
     ax.set_axisbelow(True)
 
 
-def enable_minor_ticks(ax=None, x=True, y=True):
-    """Add automatic minor ticks to selected linear axes."""
+def minor_ticks(*, ax: Axes | None = None, axis: Literal["x", "y", "both"] = "both") -> None:
+    """Add automatic minor ticks to the selected linear axes."""
+    if axis not in ("x", "y", "both"):
+        raise ValueError("axis must be 'x', 'y', or 'both'.")
     if ax is None:
         ax = plt.gca()
-    if x:
-        ax.xaxis.set_minor_locator(mticker.AutoMinorLocator())
-    if y:
-        ax.yaxis.set_minor_locator(mticker.AutoMinorLocator())
-    major_tick = ax.xaxis.get_major_ticks()[0].tick1line
-    lw = major_tick.get_markeredgewidth() * 0.6
-    sz = major_tick.get_markersize() * 0.5
-    ax.tick_params(which="minor", direction="out",
-                   length=sz, width=lw, top=True, right=True)
+    names: tuple[Literal["x", "y"], ...] = ("x", "y") if axis == "both" else (axis,)
+    for name in names:
+        coordinate = ax.xaxis if name == "x" else ax.yaxis
+        if coordinate.get_scale() != "linear":
+            continue
+        coordinate.set_minor_locator(AutoMinorLocator())
+        major_tick = coordinate.get_major_ticks(numticks=1)[0].tick1line
+        ax.tick_params(axis=name, which="minor", direction="out",
+                       length=major_tick.get_markersize() * 0.5,
+                       width=major_tick.get_markeredgewidth() * 0.6,
+                       top=True, right=True)
 
 
-def style_colorbar(cb, label=None):
-    """Style an existing colour bar and optionally set its label."""
-    lw = cb.ax.spines["left"].get_linewidth()
-    cb.outline.set_linewidth(lw)
-    cb.outline.set_edgecolor("black")
-    cb.ax.tick_params(
-        direction="out",
-        width=cb.ax.yaxis.get_major_ticks()[0].tick1line.get_markeredgewidth(),
-        length=cb.ax.yaxis.get_major_ticks()[0].tick1line.get_markersize() * 0.7,
-    )
-    if label is not None:
-        cb.set_label(label)
-
-
-def annotate_panels(axes, labels=None, loc="upper left",
-                    offset=None, fontsize=None, fontweight="bold"):
-    """Place one label per axes, with generated (a), (b), ... labels by default."""
-    axes = _to_axes_list(axes)
-    if labels is None:
-        labels = [f"({chr(97 + i)})" for i in range(len(axes))]
-    if fontsize is None:
-        fontsize = plt.rcParams["font.size"]
-    if offset is not None:
-        ox, oy = offset
-    elif "right" in loc:
-        ox, oy = 0.94, 0.93
-    else:
-        ox, oy = 0.06, 0.93
-    ha = "right" if "right" in loc else "left"
-    for a, lbl in zip(axes, labels):
-        a.text(ox, oy, lbl, transform=a.transAxes,
-               fontsize=fontsize, fontweight=fontweight, va="top", ha=ha)
-
-
-__all__ = ["annotate_panels", "style_colorbar", "apply_grid", "enable_minor_ticks", "square"]
+__all__ = ["grid", "minor_ticks", "square"]
 
 
 def __dir__() -> list[str]:

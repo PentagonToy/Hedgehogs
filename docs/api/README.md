@@ -9,7 +9,7 @@ Configure shared defaults with `set_style()` and `figsize()`. Draw, adjust, disp
 | Group | Public names | Purpose |
 | --- | --- | --- |
 | Figure settings | `set_style`, `reset_style`, `figsize`, `figures.align` | Configure style and read canvas dimensions |
-| Figure helpers | `plots.label`, `plots.square`, `plots.annotate_panels`, `plots.style_colorbar`, `plots.apply_grid`, `plots.enable_minor_ticks` | Label and adjust existing axes and panels |
+| Figure helpers | `plots.label`, `plots.square`, `plots.grid`, `plots.minor_ticks` | Label and adjust existing axes and panels |
 | General plots | `plots.tree`, `plots.pairplot`, `plots.decision_regions`, `plots.legend`, `plots.show`, `plots.save` | Draw, finish and save figures |
 | SHAP visualisation | `plots.force_plot`, `plots.summary_plot`, `plots.waterfall_plot`, `plots.dependence_plot`, `plots.decision_plot` | Draw supplied feature attributions |
 | Palettes | `Palette`, `get_palette`, `build_color_map`, `build_style_map`, `register_palette`, `save_palette`, `load_palette` | Select and map colours |
@@ -36,4 +36,4 @@ Figures remain editable. `set_style()` affects Matplotlib until `reset_style()` 
 
 Read the [documentation roadmap](../README.md) for guides and tutorials, and [implementation ownership](../developer/architecture.md) for lifecycle and extension rules.
 
-The former `hdg.figures` helper paths remain available for existing notebooks; new code uses `hdg.plots` for those helpers. Cross-figure alignment uses `hdg.figures.align`.
+For changes to names and arguments in existing notebooks, see [Migrating to 0.1.0](../migration.md).

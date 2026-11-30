@@ -260,7 +260,7 @@ class Progress(Generic[_T]):
         self.desc = desc
         self._refresh(force=True)
 
-    def set(self, **metrics: object) -> None:
+    def set_metrics(self, **metrics: object) -> None:
         """Set displayed metrics and refresh when the interval has elapsed."""
         self._metrics.update(metrics)
         self._refresh(force=False)

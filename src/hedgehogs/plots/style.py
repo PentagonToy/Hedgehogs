@@ -9,7 +9,8 @@ from . import rendering
 from .typography import (REFERENCE_CANVAS_INCHES, REFERENCE_LABEL_POINTS,
                          REFERENCE_AXES_WIDTH, REFERENCE_LINE_WIDTH,
                          REFERENCE_MARKER_AREA, REFERENCE_MARKER_EDGE_WIDTH,
-                         REFERENCE_TICK_POINTS, REFERENCE_LEGEND_POINTS)
+                         REFERENCE_TICK_POINTS, REFERENCE_TICK_WIDTH,
+                         REFERENCE_LEGEND_POINTS)
 
 
 _active_palette: Palette | None = None
@@ -69,36 +70,37 @@ def _compute_scale(fig_width: float, exponent: float = _SCALE_EXPONENT) -> float
 def set_style(
     base_fontsize: float = REFERENCE_LABEL_POINTS,
     linewidth: float = REFERENCE_LINE_WIDTH,
-    figure_size: tuple[float, float] = REFERENCE_CANVAS_INCHES,
-    subplot: Mapping[str, float] | None = None,
+    figsize: tuple[float, float] = REFERENCE_CANVAS_INCHES,
+    subplot_margins: Mapping[str, float] | None = None,
     use_tex: bool = False,
-    auto_scale: bool = False,
+    scale_on_setup: bool = False,
     scale_exponent: float = _SCALE_EXPONENT,
     palette: str = "okabe-ito",
 ) -> None:
     """
     Apply presentation defaults and enable proportional sizing for new figures.
 
-    figure_size defines the reference canvas. At drawing time, point-based
+    figsize defines the reference canvas. At drawing time, point-based
     sizes follow the smaller width/height ratio for a single panel.
     Subplot grids retain configured point sizes regardless of panel count.
-    auto_scale retains its optional initial width-based calculation.
+    scale_on_setup retains its optional initial width-based calculation.
     Native axes geometry is preserved; exports retain the configured canvas.
     Explicit geometry, layout engines and tight cropping remain available.
     """
     global _active_palette
-    sp = {**_DEFAULT_SUBPLOT, **(subplot or {})}
-    s = _compute_scale(figure_size[0], scale_exponent) if auto_scale else 1.0
+    sp = {**_DEFAULT_SUBPLOT, **(subplot_margins or {})}
+    s = _compute_scale(figsize[0], scale_exponent) if scale_on_setup else 1.0
 
     fs    = base_fontsize * s
     tick_fs = fs - (REFERENCE_LABEL_POINTS - REFERENCE_TICK_POINTS) * s
     legend_fs = fs - (REFERENCE_LABEL_POINTS - REFERENCE_LEGEND_POINTS) * s
     lw    = linewidth * s
-    axis_lw = lw * REFERENCE_AXES_WIDTH / REFERENCE_LINE_WIDTH
+    axis_lw = linewidth * REFERENCE_AXES_WIDTH / REFERENCE_LINE_WIDTH
+    tick_lw = lw * REFERENCE_TICK_WIDTH / REFERENCE_LINE_WIDTH
     elw   = lw * REFERENCE_MARKER_EDGE_WIDTH / REFERENCE_LINE_WIDTH
     ms    = max(_MIN_MARKERSIZE, _MARKER_TO_FONT_RATIO * fs)
     major = 4.0 * s
-    minor = 3.0 * s
+    minor = 2.0 * s
 
     plt.rcParams.update({
         # ── Font ──
@@ -112,7 +114,7 @@ def set_style(
         "ytick.labelsize":       tick_fs,
 
         # ── Figure ──
-        "figure.figsize":        figure_size,
+        "figure.figsize":        figsize,
         "figure.dpi":            150,
         "figure.autolayout":     False,
         "savefig.dpi":           300,
@@ -145,8 +147,10 @@ def set_style(
         "ytick.major.size":      major,
         "xtick.minor.size":      minor,
         "ytick.minor.size":      minor,
-        "xtick.major.width":     axis_lw * 0.8,
-        "ytick.major.width":     axis_lw * 0.8,
+        "xtick.major.width":     tick_lw,
+        "ytick.major.width":     tick_lw,
+        "xtick.minor.width":     tick_lw,
+        "ytick.minor.width":     tick_lw,
         "xtick.minor.visible":   False,
         "ytick.minor.visible":   False,
         "xtick.major.pad":       4.0 * s,
@@ -196,7 +200,7 @@ def set_style(
         color=list(get_palette(palette))
     )
     _active_palette = get_palette(palette)
-    rendering.enable(figure_size, manage_margins=subplot is None)
+    rendering.enable(figsize, manage_margins=subplot_margins is None)
 
 
 def reset_style() -> None:

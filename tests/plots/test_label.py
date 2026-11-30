@@ -24,7 +24,7 @@ def test_default_panel_selection_grid_numbering_and_update():
     labels = hdg.plots.label(['Data', 'AND', 'OR', 'NAND'])
     assert [item.get_text() for item in labels] == ['a) Data', 'b) AND', 'c) OR', 'd) NAND']
     assert [item.axes for item in labels] == list(axes.flat)
-    updated = hdg.plots.label(['Data', 'AND', 'OR', 'NAND'], axes=axes, bullets='1', halo=False)
+    updated = hdg.plots.label(['Data', 'AND', 'OR', 'NAND'], ax=axes, numbering='numbers', halo=False)
     assert updated == labels
     assert [item.get_text() for item in labels] == ['1) Data', '2) AND', '3) OR', '4) NAND']
     fig.canvas.draw()
@@ -32,13 +32,12 @@ def test_default_panel_selection_grid_numbering_and_update():
     assert all(len(ax.texts) == 1 for ax in axes.flat)
 
 
-@pytest.mark.parametrize('bullets,expected', [('a', 'a)'), ('alphabet', 'a)'),
-    ('1', '1)'), ('n', '1)'), ('numbers', '1)'), (None, '')])
-def test_bullet_modes_and_single_axes(bullets, expected):
+@pytest.mark.parametrize('numbering,expected', [('letters', 'a)'), ('numbers', '1)'), (None, '')])
+def test_numbering_modes_and_single_axes(numbering, expected):
     _, ax = plt.subplots()
-    result = hdg.plots.label(axes=ax, bullets=bullets)
+    result = hdg.plots.label(ax=ax, numbering=numbering)
     assert result[0].get_text() == expected
-    literal = hdg.plots.label('a) Data', axes=ax, bullets=None)
+    literal = hdg.plots.label('a) Data', ax=ax, numbering=None)
     assert literal[0].get_text() == 'a) Data'
 
 
@@ -120,7 +119,7 @@ def test_halo_and_box_are_independent_and_can_be_removed(halo, box, tmp_path):
 def test_nested_axes_explicit_style_and_export(tmp_path):
     fig, axes = plt.subplots(2, 2, figsize=(5, 5))
     original = axes[1, 0].text(.5, .5, 'Keep me')
-    texts = hdg.plots.label(['A', 'B'], axes=[[axes[0, 0]], [axes[1, 1]]],
+    texts = hdg.plots.label(['A', 'B'], ax=[[axes[0, 0]], [axes[1, 1]]],
                            color='red', fontsize=14, loc='lower right')
     for ext in ['png', 'svg', 'pdf']:
         hdg.plots.save(tmp_path / f'labels.{ext}', dpi=180)
@@ -146,7 +145,7 @@ def test_labels_follow_finished_typography_without_cumulative_scaling():
     assert not text.get_path_effects()
 
 
-@pytest.mark.parametrize('kwargs,error', [({'bullets': 'bad'}, ValueError),
+@pytest.mark.parametrize('kwargs,error', [({'numbering': 'bad'}, ValueError),
     ({'loc': 'best'}, ValueError), ({'halo': 1}, TypeError), ({'box': 1}, TypeError),
     ({'fontsize': 0}, ValueError), ({'fontsize': float('nan')}, ValueError),
     ({'axes': 'bad'}, TypeError), ({'labels': ['A']}, ValueError)])

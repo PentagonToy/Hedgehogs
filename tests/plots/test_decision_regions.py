@@ -43,6 +43,14 @@ def test_named_classes_use_model_order_and_preserve_existing_axes():
     assert len(fig.axes) == 1
 
 
+def test_decision_regions_can_target_noncurrent_axes():
+    _, (ax, other) = plt.subplots(1, 2)
+    result = hdg.plots.decision_regions([[-1, 0], [1, 1]], ['left', 'right'], Classifier(), ax=ax)
+    assert result is ax
+    assert ax.collections and not other.collections
+    assert plt.gca() is other
+
+
 def test_numeric_labels_column_mappings_and_unfilled_markers():
     class Model:
         def predict(self, X):

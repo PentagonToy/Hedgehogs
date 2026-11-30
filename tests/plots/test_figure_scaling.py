@@ -54,7 +54,9 @@ def test_pyplot_preserves_reference_proportions(scale, font_family):
     size = hdg.figsize()
     baseline = sine_figure(size)
     enlarged = sine_figure(tuple(value * scale for value in size))
-    actual, expected = dimensions(*enlarged), dimensions(*baseline) * scale
+    base = dimensions(*baseline)
+    actual, expected = dimensions(*enlarged), base * scale
+    expected[6] = base[6]
     assert actual[:10] == pytest.approx(expected[:10])
     # Raster font hinting rounds glyphs to pixels rather than exact point ratios.
     assert actual[10:] == pytest.approx(expected[10:], abs=2 * scale)
@@ -72,7 +74,9 @@ def test_resize_and_repeated_draws_do_not_accumulate(font_family):
     for _ in range(5):
         fig.canvas.draw()
         actual = dimensions(fig, ax, line, legend)
-        assert actual[:10] == pytest.approx(base[:10] * 1.5)
+        expected = base[:10] * 1.5
+        expected[6] = base[6]
+        assert actual[:10] == pytest.approx(expected)
         assert actual[10:] == pytest.approx(base[10:] * 1.5, abs=3)
     fig.set_size_inches(*hdg.figsize())
     fig.canvas.draw()
@@ -128,7 +132,7 @@ def test_scatter_and_exports_preserve_sizes_across_dpi_and_backends():
 def test_each_figure_keeps_its_reference_when_style_changes():
     fig, ax = plt.subplots(figsize=(4.48, 4.40))
     ax.set_xlabel('Original')
-    hdg.set_style(figure_size=(4.48, 4.40), base_fontsize=12)
+    hdg.set_style(figsize=(4.48, 4.40), base_fontsize=12)
     new, other = plt.subplots()
     other.set_xlabel('New')
     fig.canvas.draw()
@@ -280,7 +284,7 @@ def test_minor_ticks_are_consistent_before_and_after_rendering():
         legend = ax.legend()
         if first_draw:
             fig.canvas.draw()
-        hdg.plots.enable_minor_ticks(ax)
+        hdg.plots.minor_ticks(ax=ax)
         fig.canvas.draw()
         values.append((legend.get_frame().get_linewidth(),
                        ax.xaxis.get_minor_ticks()[0].tick1line.get_markersize()))

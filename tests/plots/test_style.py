@@ -17,7 +17,8 @@ def test_default_style_uses_science_single_column():
     assert plt.rcParams["xtick.labelsize"] == 9.5
     assert plt.rcParams["legend.fontsize"] == 9.5
     assert plt.rcParams["lines.markersize"] == pytest.approx(16 ** 0.5)
-    assert plt.rcParams["axes.linewidth"] == .9
+    assert plt.rcParams["axes.linewidth"] == 1.4
+    assert plt.rcParams["xtick.major.width"] == 1.05
     assert plt.rcParams["lines.linewidth"] == 1.1
     assert plt.rcParams["axes.xmargin"] == 0.05
     assert plt.rcParams["axes.ymargin"] == 0.05
@@ -25,17 +26,27 @@ def test_default_style_uses_science_single_column():
 
 
 def test_custom_style_can_opt_in_to_width_scaling():
-    hdg.set_style(base_fontsize=10.0, figure_size=(6.0, 4.0), auto_scale=True)
+    hdg.set_style(base_fontsize=10.0, figsize=(6.0, 4.0), scale_on_setup=True)
     assert plt.rcParams["font.size"] == 10.0
-    hdg.set_style(base_fontsize=10.0, figure_size=(3.0, 2.0), auto_scale=True)
+    frame_width = plt.rcParams["axes.linewidth"]
+    hdg.set_style(base_fontsize=10.0, figsize=(3.0, 2.0), scale_on_setup=True)
     assert plt.rcParams["font.size"] < 10.0
+    assert plt.rcParams["axes.linewidth"] == frame_width
     hdg.reset_style()
 
 
+def test_style_accepts_explicit_subplot_margins():
+    hdg.set_style(subplot_margins={'left': .3})
+    try:
+        assert plt.rcParams['figure.subplot.left'] == pytest.approx(.3)
+    finally:
+        hdg.reset_style()
+
+
 def test_markers_follow_typography_without_becoming_too_small():
-    hdg.set_style(base_fontsize=12.0, auto_scale=False)
+    hdg.set_style(base_fontsize=12.0, scale_on_setup=False)
     assert plt.rcParams["lines.markersize"] == pytest.approx(12 * 16 ** 0.5 / 10.5)
-    hdg.set_style(base_fontsize=3.0, auto_scale=False)
+    hdg.set_style(base_fontsize=3.0, scale_on_setup=False)
     assert plt.rcParams["lines.markersize"] == 2.5
     hdg.reset_style()
 
@@ -58,9 +69,9 @@ def test_default_margin_keeps_boundary_markers_inside_axes():
 
 @pytest.mark.parametrize("journal", ["nature", "science", "ieee", "aps"])
 def test_journal_dimensions_are_geometry_only(journal):
-    hdg.set_style(figure_size=hdg.figsize(journal, "single"))
+    hdg.set_style(figsize=hdg.figsize(journal, "single"))
     single_fontsize = plt.rcParams["font.size"]
-    hdg.set_style(figure_size=hdg.figsize(journal, "double"))
+    hdg.set_style(figsize=hdg.figsize(journal, "double"))
     assert plt.rcParams["font.size"] == single_fontsize
     assert hdg.figsize(journal, "double")[0] > hdg.figsize(journal, "single")[0]
     hdg.reset_style()

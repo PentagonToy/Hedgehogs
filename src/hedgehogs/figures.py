@@ -1,4 +1,4 @@
-"""Cross-figure alignment and compatibility imports for plotting helpers."""
+"""Cross-figure alignment for Matplotlib figures."""
 
 from collections.abc import Iterable
 from typing import Any
@@ -7,11 +7,8 @@ import numpy as np
 from matplotlib.figure import Figure
 
 from .plots.presentation import prepare
-from .plots.helpers import (
-    annotate_panels, style_colorbar, apply_grid, enable_minor_ticks, square,
-)
 
-__all__ = ["align", 'annotate_panels', 'style_colorbar', 'apply_grid', 'enable_minor_ticks', 'square']
+__all__ = ["align"]
 
 
 def __dir__() -> list[str]:

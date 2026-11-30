@@ -49,8 +49,9 @@ def decision_regions(
     categories: Mapping[Any, str] | None = None,
     markers: Sequence[Any] | None = None,
     palette: str | Palette | None = None,
+    ax: Axes | None = None,
 ) -> Axes:
-    """Draw classification regions and samples on the current pyplot axes.
+    """Draw classification regions and samples on the supplied or current axes.
 
     Accept arrays, lists, DataFrames or mappings of columns. X must contain
     exactly two finite numeric features; y supplies one label per row. The
@@ -120,7 +121,7 @@ def decision_regions(
     levels = np.arange(len(classes) + 1) - .5
     cmap = ListedColormap(colour_values)
 
-    axes = plt.gca()
+    axes = plt.gca() if ax is None else ax
 
     def draw_region(values):
         # The background must not participate in data autoscaling.

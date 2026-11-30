@@ -48,7 +48,7 @@ See the [uv installation guide](https://docs.astral.sh/uv/getting-started/instal
 ## Check the environment
 
 ```console
-python -c "import sys, hedgehogs; print(sys.executable); print(hedgehogs.__file__)"
+python -c "import sys, hedgehogs; print(sys.executable); print(hedgehogs.__version__); print(hedgehogs.__file__)"
 ```
 
 For notebooks, select a kernel from the same Python environment. Hedgehogs installs Matplotlib, IPython and Rich. DataFrame and statistical examples may need pandas, Polars, SciPy or scikit-learn for the selected workflow; see each [API reference](api/README.md) for its requirements.

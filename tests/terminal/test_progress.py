@@ -39,7 +39,7 @@ def test_finished_progress_cannot_be_updated(capsys):
 
 def test_progress_metrics_and_mimebundle():
     progress = hdg.Progress(total=2)
-    progress.set(loss="0.12")
+    progress.set_metrics(loss="0.12")
     bundle = progress._repr_mimebundle_()
     assert "loss=0.12" in bundle["text/plain"]
     assert "loss" in bundle["text/html"]
@@ -54,7 +54,7 @@ def test_progress_metrics_respect_refresh_interval(monkeypatch):
         lambda *, force=False: refreshes.append(force),
     )
 
-    progress.set(loss="0.12")
+    progress.set_metrics(loss="0.12")
 
     assert refreshes == [False]
 

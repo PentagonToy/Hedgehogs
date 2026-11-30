@@ -19,7 +19,7 @@ from rich.text import Text
 from ..core.environment import _is_jupyter
 
 
-_TABLE_MODES = ("static", "live", "dynamic")
+_TABLE_MODES = ("static", "live")
 
 
 class Table:
@@ -144,7 +144,7 @@ class Table:
     def add_row(self, *values: Any) -> None:
         """Add a row and refresh live output."""
         self.data.append(self._normalise_row(values))
-        if self.mode in {"live", "dynamic"}:
+        if self.mode == "live":
             self._update()
 
     def update_row(self, index: int, *values: Any) -> None:
@@ -155,7 +155,7 @@ class Table:
             self.data[index] = self._normalise_row(values)
         except IndexError as error:
             raise IndexError(f"Row index out of range: {index}") from error
-        if self.mode in {"live", "dynamic"}:
+        if self.mode == "live":
             self._update()
 
     def sort(self, column: str | int = 0, *, reverse: bool = False, key: Callable[[str], Any] | None = None) -> "Table":
@@ -171,7 +171,7 @@ class Table:
             raise IndexError(f"Column index out of range: {column}")
         value_key = key or (lambda value: value)
         self.data.sort(key=lambda row: value_key(row[column]), reverse=reverse)
-        if self.mode in {"live", "dynamic"}:
+        if self.mode == "live":
             self._update()
         return self
 
@@ -275,7 +275,7 @@ class Table:
         """Preserve the final state of a live table."""
         if self._finished:
             return
-        if self.mode in {"live", "dynamic"} and not self._jupyter and not sys.stdout.isatty():
+        if self.mode == "live" and not self._jupyter and not sys.stdout.isatty():
             print(self.to_text(), end="")
         self._finished = True
 

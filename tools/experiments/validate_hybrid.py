@@ -19,7 +19,7 @@ from compare_legend_grid import samples, score
 
 
 def create(kind, seed, size, font, count=1000):
-    hdg.set_style(figure_size=size)
+    hdg.set_style(figsize=size)
     plt.rcParams['font.serif'] = [font]
     fig, ax = plt.subplots(figsize=size, subplot_kw={'projection': 'polar'} if kind == 'polar' else {})
     rng = np.random.default_rng(seed)

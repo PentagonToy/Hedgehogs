@@ -54,6 +54,7 @@ nav:
   - Get started:
       - Installation: installation.md
       - First figure: quick-start.md
+      - Migrating to 0.1.0: migration.md
   - Examples:
       - Overview: tutorials.md
       - Plots: tutorials/plots.md

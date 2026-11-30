@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.1.0 — 30 November 2026
+
+- Rename the plotting helpers to `plots.grid()` and `plots.minor_ticks()`. Both use the same `axis` selector. Add explicit axes and figure selection to legends and explicit axes selection to decision regions.
+- Use `ax` and `numbering` for panel labels, and `placement` and `ncols` for legends. Remove the former panel and colour-bar helpers and their duplicate `figures` paths. `figures.align()` remains available there.
+- Rename style options to `figsize`, `subplot_margins` and `scale_on_setup`. Use `Progress.set_metrics()` for metrics and `Table(mode="live")` for live output.
+- See [Migrating to 0.1.0](docs/migration.md) for replacement calls and guidance for custom panel labels and colour bars.
+
+## 0.0.7 — 17 November 2026
+
+- Compact fixed-aspect panel grids during display and export. Keep the figure width and panel dimensions while reserving space for row and colour-bar labels.
+
+- Place row-shared vertical colour bars closer to their panels and increase default spacing between neighbouring panels.
+
+- Match default plot, legend and colour-bar frames across panel counts and output sizes. Finish tick and legend text from the axis label size and retain colour fill in shallow bars.
+
+- Align default horizontal and vertical colour bars with their panel edges, including individual and shared bars in a grid.
+
+- Reuse resolved font sizes during figure finishing to reduce repeated work on multi-panel figures.
+
+- Refresh the saved bar-chart preview in the plotting tutorial.
+
 ## 0.0.6 — 25 October 2026
 
 - Preserve finished layout and typography across export renderers, including outside legends with fallback serif fonts.

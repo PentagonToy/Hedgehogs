@@ -13,21 +13,19 @@ SHAP-value drawings and SHAP integration have a separate [SHAP reference](shap.m
 | `hdg.plots.decision_regions(...)` | Draw two-feature classification regions and samples | `Axes` |
 | `hdg.plots.label(...)` | Add or update panel labels with optional halos and boxes | `list[Text]` |
 | `hdg.plots.square(...)` | Set or release square plotting boxes | `None` |
-| `hdg.plots.annotate_panels(...)` | Place explicit panel annotations | `None` |
-| `hdg.plots.style_colorbar(...)` | Style a colour bar | `None` |
-| `hdg.plots.apply_grid(...)` | Add a major grid | `None` |
-| `hdg.plots.enable_minor_ticks(...)` | Add minor tick locators | `None` |
+| [`hdg.plots.grid(...)`](#plotsgrid) | Add a major grid | `None` |
+| [`hdg.plots.minor_ticks(...)`](#plotsminor_ticks) | Add minor tick locators | `None` |
 | `hdg.plots.legend(...)` | Place a panel or shared legend inside or outside | `Legend` |
 | `hdg.plots.show(...)` | Finish and display figures | `None` |
 | `hdg.plots.save(...)` | Finish and save the current or selected figure | `tuple[Path, ...]` |
 
 ## `plots.decision_regions`
 
-Draw a fitted classifier's regions and labelled observations on the current Matplotlib axes.
+Draw a fitted classifier's regions and labelled observations on the supplied or current Matplotlib axes.
 
 ```python
 hdg.plots.decision_regions(
-    X, y, classifier, *, categories=None, markers=None, palette=None,
+    X, y, classifier, *, categories=None, markers=None, palette=None, ax=None,
 )
 ```
 
@@ -39,8 +37,9 @@ hdg.plots.decision_regions(
 | `categories` | `None` | Mapping from class labels to non-empty display names, such as `{0: "malignant", 1: "benign"}`; omitted labels retain their original names |
 | `markers` | `None` | Marker sequence; defaults to square, filled plus, circle, upward triangle and downward triangle |
 | `palette` | `None` | Palette name or `Palette`; uses the active style palette, falling back to Okabe–Ito |
+| `ax` | `None` | Matplotlib axes to draw into; defaults to the current axes |
 
-Returns the current `Axes` and retains existing artists. Select another axes with `plt.sca(ax)`. Inputs require matching row counts, finite features and non-missing, hashable labels. Numeric strings in `X` are converted to floats.
+Returns the selected `Axes` and retains existing artists. Inputs require matching row counts, finite features and non-missing, hashable labels. Numeric strings in `X` are converted to floats.
 
 Class order follows `classifier.classes_`, or first occurrence in `y` when absent. Predictions must use those classes. Colours and markers repeat as needed; filled markers have black outlines. Classifiers with `feature_names_in_` receive named DataFrame columns.
 
@@ -52,7 +51,8 @@ Additional scatter or line data can expand the axes through Matplotlib autoscali
 
 ```python
 hdg.set_style()
-ax = hdg.plots.decision_regions(X, y, classifier, markers=["o", "s", "^"])
+fig, ax = plt.subplots()
+hdg.plots.decision_regions(X, y, classifier, ax=ax, markers=["o", "s", "^"])
 ax.set(xlabel="Petal length [cm]", ylabel="Petal width [cm]")
 ax.legend()
 hdg.plots.show()
@@ -136,7 +136,7 @@ The outer y labels identify row variables. Diagonal curves use hidden density ax
 
 ```python
 hdg.plots.label(
-    labels=None, *, bullets="a", axes=None, loc="upper left",
+    labels=None, *, numbering="letters", ax=None, loc="upper left",
     halo=True, box=False, color=None, fontsize=None, fontweight="bold",
 )
 ```
@@ -145,9 +145,9 @@ Add one label per visible panel, excluding colour bars. Accept a single axes or 
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `labels` | `None` | Panel names; omitted names show bullets only |
-| `bullets` | `"a"` | `a)`, `b)`, …; `"1"` gives numbers; `None` preserves literal labels |
-| `axes` | `None` | Current figure panels, or explicit axes/grid in display order |
+| `labels` | `None` | Panel names; omitted names show only the selected prefixes |
+| `numbering` | `"letters"` | `a)`, `b)`, …; `"numbers"` gives `1)`, `2)`, …; `None` preserves literal labels |
+| `ax` | `None` | Current figure panels, or explicit axes/grid in display order |
 | `loc` | `"upper left"` | Upper, centre or lower position, such as `"lower right"` |
 | `halo` | `True` | Contrasting text outline |
 | `box` | `False` | Borderless, translucent white background; independent of `halo` |
@@ -158,11 +158,11 @@ Add one label per visible panel, excluding colour bars. Accept a single axes or 
 Automatic contrast includes the axes background, images and optional box. Set `color` for complex backgrounds. Supply one name per selected panel; invalid counts raise `ValueError`.
 
 ```python
-hdg.plots.label(["Data", "AND", "OR", "NAND"], halo=True, box=False)
+hdg.plots.label(["Data", "AND", "OR", "NAND"], ax=axes, halo=True, box=False)
 hdg.plots.show()
 
 # Box without a halo; updates the existing labels
-hdg.plots.label(["Data", "AND", "OR", "NAND"], halo=False, box=True)
+hdg.plots.label(["Data", "AND", "OR", "NAND"], ax=axes, halo=False, box=True)
 ```
 
 ## `plots.square`
@@ -181,68 +181,77 @@ hdg.plots.square(ax=axes[0, 0])     # One panel
 hdg.plots.square(False)            # Release all panels
 ```
 
-Default single-panel vertical colour bars follow the plotting-box height. Custom placement, shared or horizontal bars and extension markers retain Matplotlib behaviour.
+Use `fig.colorbar(image, ax=axes[row], label=label)` for a shared colour bar. Default vertical bars match the plotting-box height, and horizontal bars match its width. Shared bars align when their parent panels share those edges. A minimum thickness keeps the colour scale visible when space permits. Use Matplotlib to set the location, label or an explicit aspect.
 
-## Other adjustments
+In constrained or compressed layouts, Hedgehogs places a shared vertical colour bar closer to its row and gives neighbouring panels more horizontal padding. Set `pad` on the colour bar or horizontal spacing on the layout engine to override those defaults.
 
-Adjust existing axes and colour bars without changing the plotted data.
+<a id="grid-and-minor-ticks"></a>
+<a id="plotsapply_grid"></a>
 
-```python
-hdg.plots.annotate_panels(
-    axes, labels=None, loc="upper left", offset=None,
-    fontsize=None, fontweight="bold",
-)
-hdg.plots.style_colorbar(cb, label=None)
-hdg.plots.apply_grid(ax=None, axis="both")
-hdg.plots.enable_minor_ticks(ax=None, x=True, y=True)
-```
-
-| Helper | Parameters and defaults | Behaviour |
-| --- | --- | --- |
-| `annotate_panels()` | Required `axes`; `labels=None` generates `(a)`, `(b)`, …; `loc="upper left"`; `offset=None`; `fontsize=None` uses the current font size; `fontweight="bold"` | Place labels in axes coordinates; `offset=(x, y)` overrides placement, and `loc` selects left or right alignment |
-| `style_colorbar()` | Required `cb`; `label=None` preserves the existing label | Apply configured outline and tick styling |
-| `apply_grid()` | `ax=None` selects current axes; `axis="both"` accepts `x`, `y`, or `both` | Add a dotted major grid beneath the plotted data |
-| `enable_minor_ticks()` | `ax=None` selects current axes; `x=True`, `y=True` | Install automatic minor locators for linear axes |
-
-All four helpers return `None` and edit existing artists. Supply one label per panel.
+## `plots.grid`
 
 ```python
-hdg.plots.annotate_panels(axes)
-hdg.plots.apply_grid(axes[0, 0], axis="y")
-hdg.plots.show(fig)
+hdg.plots.grid(*, ax=None, axis="both") -> None
 ```
 
-Use `plots.show()` or `plots.save()` for automatic finishing. Custom tick formatting remains a Matplotlib choice.
+Add a dotted major grid beneath the plotted data. Pass one Matplotlib axes as `ax` or omit it to use the current axes. Set `axis` to `"x"`, `"y"` or `"both"`.
+
+```python
+fig, ax = plt.subplots()
+ax.plot([0, 1, 2], [0, 1, 4])
+hdg.plots.grid(ax=ax, axis="y")
+```
+
+<a id="plotsenable_minor_ticks"></a>
+
+## `plots.minor_ticks`
+
+```python
+hdg.plots.minor_ticks(*, ax=None, axis="both") -> None
+```
+
+Install and style automatic minor ticks on the selected linear axes. Pass one Matplotlib axes as `ax` or omit it to use the current axes. Set `axis` to `"x"`, `"y"` or `"both"`. Unselected and non-linear axes keep their minor locators and styling. Use Matplotlib to customise tick formatting.
+
+```python
+fig, ax = plt.subplots()
+ax.plot([0, 1, 2], [0, 1, 4])
+hdg.plots.minor_ticks(ax=ax, axis="x")
+```
 
 ## `plots.legend`
 
-Place a legend for the current axes or share one across panels.
+Place a legend for one axes or share it across panels in a figure.
 
 ```python
-hdg.plots.legend(loc="best", domain="inside", ncol=1, *, shared=False, title=None)
+hdg.plots.legend(
+    loc="best", *, placement="inside", ncols=1, shared=False, title=None,
+    ax=None, fig=None,
+)
 ```
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
 | `loc` | `"best"` | Matplotlib location name or code |
-| `domain` | `"inside"` | `inside` (`in`, `i`) or `outside` (`out`, `o`) |
-| `ncol` | `1` | Positive column count |
-| `shared` | `False` | Collect unique labels across visible panels in the current figure, excluding colour bars |
+| `placement` | `"inside"` | `"inside"` or `"outside"` |
+| `ncols` | `1` | Positive column count |
+| `shared` | `False` | Collect unique labels across visible panels in one figure, excluding colour bars |
 | `title` | `None` | Title centred above the entries, for any column count |
+| `ax` | `None` | Axes for a panel legend; defaults to the current axes |
+| `fig` | `None` | Figure for a legend with `shared=True`; defaults to the current figure |
 
-Returns an editable `Legend`. Outside `upper` and `lower` locations clear titles and labels; `center left/right` sit beside them. Outside `best` selects the right side; `center` is invalid. Placement follows resizing; an explicit `bbox_to_anchor` takes control.
+Returns an editable `Legend`. Pass `ax` for a panel legend or `fig` with `shared=True` for a shared legend. Outside `upper` and `lower` locations clear titles and labels, and `center left/right` sit beside them. Outside `best` selects the right side. Placement follows resizing, and an explicit `bbox_to_anchor` takes control.
 
 `shared=True` deduplicates labels in panel order and centres on the panel grid. Marker styles follow the plotted data. Conflicting styles warn and use the first; existing panel legends remain. Single-panel figures also work.
 
 Default inside legends fit a bounded space budget, including shared legends, while preserving axis typography and panel geometry. Automatic outside legends fit a canvas-based budget without changing the requested location or column count; long default axis labels limit text enlargement to preserve plotting space. Marker and patch outlines follow the plotted sources. Explicit font sizes and anchors remain under user control.
 
 ```python
-# Current panel
-hdg.plots.legend(loc="upper right")
+# Selected panel
+hdg.plots.legend(loc="upper right", ax=ax)
 
 # Common legend above all panels
-hdg.plots.legend(loc="upper center", domain="outside", ncol=2, shared=True, title="Output")
-hdg.plots.show()
+hdg.plots.legend(loc="upper center", placement="outside", ncols=2, shared=True, title="Output", fig=fig)
+hdg.plots.show(fig=fig)
 ```
 
 ## `plots.show`
@@ -272,7 +281,9 @@ An explicit `InlineBackend.close_figures=False` setting keeps figures open. Sele
 
 For GUI backends, `block=True` waits until the selected window closes; `False` returns immediately and requires the environment to process GUI events. The default follows interactive/IPython mode. Non-GUI backends do not enter a GUI event loop, even with `block=True`.
 
-Finishing adjusts default typography, automatic numeric ticks and supported bar-value labels while preserving data, limits and explicit settings. On 3D axes, it bounds font scaling, spaces axis labels and fits labels inside the canvas. Automatic linear ticks use projected lengths, omit endpoints and reduce density when labels overlap. Explicit fonts, label padding and tick locators stay unchanged. Only `loc="best"` searches for an internal legend position; named locations and anchors stay fixed. Remaining bar-label collisions produce a warning.
+Finishing adjusts default typography, automatic numeric ticks and supported bar-value labels while preserving data and axis limits. Automatic linear ticks use projected lengths, omit endpoints and reduce density when labels overlap. On 3D axes, finishing bounds font scaling, spaces axis labels and fits labels inside the canvas. Explicit fonts, label padding and tick locators stay unchanged.
+
+With automatic margin fitting, finishing can pack eligible multi-row fixed-aspect grids into a shorter canvas while preserving the figure width and panel dimensions. For inside legends, `loc="best"` searches for a position. Named locations and explicit anchors stay fixed. Finishing warns if bar labels still overlap.
 
 ```python
 hdg.set_style()
@@ -305,7 +316,7 @@ Finish the figure, write each requested format, and return paths in format order
 | `formats` | `None` | Without an extension: format name or non-empty iterable; `None` writes PDF and PNG |
 | `dpi` | `300` | Raster resolution |
 | `transparent` | `False` | Transparent figure and axes backgrounds |
-| `bbox_inches` | `"tight"` | Crop to content; `None` preserves the canvas dimensions |
+| `bbox_inches` | `"tight"` | Crop to content. `None` saves the full canvas at its dimensions after finishing. |
 | `metadata` | `None` | Format-specific metadata |
 | `close` | `False` | Close the figure after all exports succeed |
 | `**savefig_kw` | Empty | Additional Matplotlib `savefig()` options |
@@ -318,6 +329,12 @@ Missing directories are created. Backend and filesystem errors propagate; a late
 paths = hdg.plots.save("figures/result.pdf", bbox_inches=None)
 paths = hdg.plots.save("figures/result", fig=fig, formats=("pdf", "png"), bbox_inches=None)
 ```
+
+<a id="compatibility-helpers"></a>
+<a id="plotsannotate_panels"></a>
+<a id="plotsstyle_colorbar"></a>
+
+See the [migration guide](../migration.md#panel-labels-and-colour-bars) for the former panel and colour-bar helpers.
 
 ## External plotting libraries
 

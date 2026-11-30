@@ -33,7 +33,7 @@ def parity():
     ax.set(xlim=(102, 143), ylim=(102, 143), title='Airfoil Self-Noise Prediction',
            xlabel='Measured Sound Pressure Level (dB)', ylabel='Predicted Sound Pressure Level (dB)')
     hdg.plots.square(True)
-    hdg.plots.legend(domain='outside', loc='upper center', ncol=3)
+    hdg.plots.legend(placement='outside', loc='upper center', ncols=3)
     return fig
 
 
@@ -65,7 +65,7 @@ def shared():
         ax.plot(x, x, '--', label='Reference')
         ax.set(xlabel='x', ylabel='y')
     hdg.plots.square(ax=axes)
-    hdg.plots.legend(domain='outside', loc='upper center', shared=True, ncol=2)
+    hdg.plots.legend(placement='outside', loc='upper center', shared=True, ncols=2)
     return fig
 
 

@@ -19,20 +19,20 @@ def test_inside_retains_matplotlib_location_and_collects_current_axes():
     _, ax = plt.subplots()
     ax.plot([0, 1], label='First')
     ax.scatter([0], [1], label='Second')
-    result = hdg.plots.legend('upper left', 'inside', 2)
+    result = hdg.plots.legend('upper left', placement='inside', ncols=2)
     assert ax.get_legend() is result
     assert result._loc == Legend.codes['upper left']
     assert result._bbox_to_anchor is None
     assert [text.get_text() for text in result.get_texts()] == ['First', 'Second']
 
 
-@pytest.mark.parametrize('domain', ['inside', 'in', 'i', 'outside', 'out', 'o'])
-def test_domain_aliases(domain):
+@pytest.mark.parametrize('placement', ['inside', 'outside'])
+def test_legend_placement(placement):
     _, ax = plt.subplots()
     ax.plot([0, 1], label='Data')
-    result = hdg.plots.legend('upper center', domain)
+    result = hdg.plots.legend('upper center', placement=placement)
     assert ax.get_legend() is result
-    if domain in ('inside', 'in', 'i'):
+    if placement == 'inside':
         assert result._bbox_to_anchor is None
         assert result._loc == Legend.codes['upper center']
     else:
@@ -49,7 +49,7 @@ def test_outside_clears_axis_labels_and_titles(location, side):
     fig, ax = plt.subplots(figsize=(5, 4))
     ax.plot([0, 1], label='Data')
     ax.set(xlabel='Horizontal label', ylabel='Vertical label', title='Title')
-    result = hdg.plots.legend(location, 'outside')
+    result = hdg.plots.legend(location, placement='outside')
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
     content = ax.get_tightbbox(renderer, bbox_extra_artists=[])
@@ -68,7 +68,7 @@ def test_outside_survives_finishing_resize_and_explicit_anchor(tmp_path):
     fig, ax = plt.subplots(figsize=(5, 4))
     ax.plot([0, 1], label='Data')
     ax.set_xlabel('Horizontal label')
-    result = hdg.plots.legend('lower center', 'outside', 1)
+    result = hdg.plots.legend('lower center', placement='outside', ncols=1)
     hdg.plots.save(tmp_path / 'legend.pdf', fig=fig)
     fig.set_size_inches(6, 5)
     ax.set_xlabel('Edited horizontal label', fontsize=18)
@@ -81,12 +81,33 @@ def test_outside_survives_finishing_resize_and_explicit_anchor(tmp_path):
     assert result.get_bbox_to_anchor().bounds == expected
 
 
-@pytest.mark.parametrize('kwargs', [{'domain': 'invalid'}, {'ncol': 0},
-    {'ncol': True}, {'domain': 'outside', 'loc': 'center'}])
+@pytest.mark.parametrize('kwargs', [{'placement': 'out'}, {'ncols': 0},
+    {'ncols': True}, {'placement': 'outside', 'loc': 'center'}])
 def test_invalid_options_do_not_create_figures(kwargs):
     with pytest.raises(ValueError):
         hdg.plots.legend(**kwargs)
     assert not plt.get_fignums()
+
+
+def test_legend_can_target_noncurrent_axes_and_figure():
+    fig, (left, right) = plt.subplots(1, 2)
+    other, other_ax = plt.subplots()
+    left.plot([0, 1], label='Left')
+    right.plot([1, 0], label='Right')
+    other_ax.plot([0, 0], label='Other')
+
+    panel = hdg.plots.legend(ax=left)
+    shared = hdg.plots.legend(shared=True, fig=fig, placement='outside')
+
+    assert panel is left.get_legend()
+    assert shared in fig.legends
+    assert [text.get_text() for text in shared.get_texts()] == ['Left', 'Right']
+    assert other_ax.get_legend() is None and not other.legends
+    assert plt.gca() is other_ax
+    with pytest.raises(ValueError, match='shared=True'):
+        hdg.plots.legend(ax=left, shared=True)
+    with pytest.raises(ValueError, match='shared=True'):
+        hdg.plots.legend(fig=fig)
 
 
 @pytest.mark.parametrize('layout', [None, 'constrained'])
@@ -100,7 +121,7 @@ def test_shared_outside_centres_on_panels_and_survives_export(layout, tmp_path):
         ax.scatter([.2, .8], [.8, .2], color='red', label='0')
     axes[0, 0].set_ylabel('Long left-hand label')
     hdg.plots.square()
-    result = hdg.plots.legend('upper center', 'outside', 2, shared=True)
+    result = hdg.plots.legend('upper center', placement='outside', ncols=2, shared=True)
     assert result in fig.legends
     assert all(ax.get_legend() is None for ax in axes.flat)
     assert [text.get_text() for text in result.get_texts()] == ['1', '0']
@@ -119,7 +140,7 @@ def test_shared_outside_centres_on_panels_and_survives_export(layout, tmp_path):
         assert list(handles[0].get_linewidth()) == list(axes[0, 0].collections[0].get_linewidth())
         for ext in ['png', 'svg', 'pdf']:
             hdg.plots.save(tmp_path / f'shared.{ext}', fig=fig)
-    replacement = hdg.plots.legend('lower center', 'outside', 2, shared=True)
+    replacement = hdg.plots.legend('lower center', placement='outside', ncols=2, shared=True)
     assert fig.legends == [replacement]
 
 
@@ -129,7 +150,7 @@ def test_shared_single_panel_and_best_location(domain):
     hdg.set_style()
     fig, ax = plt.subplots(figsize=(4, 3))
     ax.scatter([0, 1], [0, 1], label='Data')
-    result = hdg.plots.legend(shared=True, domain=domain)
+    result = hdg.plots.legend(shared=True, placement=domain)
     prepare(fig)
     assert [text.get_text() for text in result.get_texts()] == ['Data']
     assert result.get_window_extent(fig.canvas.get_renderer()).width > 0
@@ -158,7 +179,7 @@ def test_shared_frame_matches_panel_legend_and_retains_explicit_edits(tmp_path):
     for ax in axes.flat:
         ax.scatter([0, 1], [0, 1], label='Data')
     local = axes[0, 0].legend(loc='upper left')
-    shared = hdg.plots.legend('upper center', 'outside', shared=True)
+    shared = hdg.plots.legend('upper center', placement='outside', shared=True)
     prepare(fig)
     expected = local.get_frame().get_linewidth()
     assert expected > plt.rcParams['patch.linewidth']
@@ -190,7 +211,7 @@ def test_shared_excludes_hidden_panels_and_colourbars_and_preserves_anchor():
     fig.colorbar(image, ax=axes[0])
     axes[1].plot([0, 1], label='Hidden')
     axes[1].set_visible(False)
-    result = hdg.plots.legend('upper center', 'outside', shared=True)
+    result = hdg.plots.legend('upper center', placement='outside', shared=True)
     assert [text.get_text() for text in result.get_texts()] == ['Data']
     result.set_bbox_to_anchor((.5, .8), fig.transFigure)
     before = result.get_bbox_to_anchor().bounds
@@ -207,7 +228,7 @@ def test_titles_are_centred_for_any_column_count(ncol, shared, domain):
     fig, ax = plt.subplots(figsize=(5, 4))
     for index, name in enumerate(['One', 'A longer label', 'Three']):
         ax.scatter([index], [index], label=name)
-    result = hdg.plots.legend('upper center', domain, ncol, shared=shared, title='Logic gate output')
+    result = hdg.plots.legend('upper center', placement=domain, ncols=ncol, shared=shared, title='Logic gate output')
     for size in [(5, 4), (6, 4)]:
         fig.set_size_inches(size)
         prepare(fig)
@@ -215,8 +236,7 @@ def test_titles_are_centred_for_any_column_count(ncol, shared, domain):
         title = result.get_title().get_window_extent(renderer)
         frame = result.get_window_extent(renderer)
         assert (title.x0 + title.x1) / 2 == pytest.approx((frame.x0 + frame.x1) / 2, abs=.5)
-        ratio = plt.rcParams['font.size'] / plt.rcParams['legend.fontsize']
-        assert result.get_title().get_fontsize() == pytest.approx(result.get_texts()[0].get_fontsize() * ratio)
+        assert result.get_title().get_fontsize() == pytest.approx(result.get_texts()[0].get_fontsize())
 
 
 def test_multiline_title_stays_centred_through_exports(tmp_path):
@@ -224,7 +244,7 @@ def test_multiline_title_stays_centred_through_exports(tmp_path):
     hdg.set_style()
     fig, ax = plt.subplots(figsize=(5, 4))
     ax.scatter([0, 1], [0, 1], label='Data')
-    result = hdg.plots.legend('upper center', 'outside', shared=True, title='Gate\noutput')
+    result = hdg.plots.legend('upper center', placement='outside', shared=True, title='Gate\noutput')
     for ext in ['png', 'pdf', 'svg']:
         hdg.plots.save(tmp_path / f'title.{ext}', fig=fig, transparent=True)
     prepare(fig)

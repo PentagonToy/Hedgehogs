@@ -37,7 +37,7 @@ import hedgehogs as hdg
 
 fig_x, fig_y = hdg.figsize(name="science", column="single")
 palette = hdg.get_palette("okabe-ito")
-hdg.set_style(figure_size=(fig_x, fig_y), palette="okabe-ito")
+hdg.set_style(figsize=(fig_x, fig_y), palette="okabe-ito")
 
 x = np.linspace(0, 1, 25)
 y = 2 * x + 0.1 * np.sin(20 * x)
@@ -83,7 +83,7 @@ for step in hdg.Progress(range(20), desc="Processing"):
     time.sleep(0.05)
 ```
 
-For manually advanced work, `Progress` supports `update()`, metric reporting through `set()` and a context manager. See the [progress reference](https://github.com/PentagonToy/Hedgehogs/blob/main/docs/api/terminal.md#progress).
+For manually advanced work, `Progress` supports `update()`, metric reporting through `set_metrics()` and a context manager. See the [progress reference](https://github.com/PentagonToy/Hedgehogs/blob/main/docs/api/terminal.md#progress).
 
 ### Terminal output
 
@@ -97,6 +97,8 @@ Terminal output includes colour where supported. Redirected output remains plain
 
 ## Documentation and tutorials
 
+If you are updating older notebooks, see [Migrating to 0.1.0](docs/migration.md).
+
 Read the [documentation site](https://pentagontoy.github.io/Hedgehogs/) for guides and API references, or the [repository roadmap](https://github.com/PentagonToy/Hedgehogs/blob/main/docs/README.md) for developer documentation. Runnable tutorials cover [plots](https://github.com/PentagonToy/Hedgehogs/blob/main/tutorials/plots.ipynb), [tables](https://github.com/PentagonToy/Hedgehogs/blob/main/tutorials/tables.ipynb), and [CLI output](https://github.com/PentagonToy/Hedgehogs/blob/main/tutorials/cli.ipynb).
 
-Existing Onsaemiro code can replace its import with `import hedgehogs as hdg`. Wrap iterable work with `hdg.Progress(iterable, ...)` and use the standard `time.sleep()` for delays.
+When moving an Onsaemiro notebook to Hedgehogs, import `hedgehogs as hdg` and update the calls using the [Python API reference](docs/api/README.md). Wrap iterable work with `hdg.Progress(iterable, ...)` and use `time.sleep()` for delays.

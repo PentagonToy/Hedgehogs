@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import hedgehogs as hdg
 
 size = hdg.figsize("science", "single")
-hdg.set_style(figure_size=size, palette="okabe-ito")
+hdg.set_style(figsize=size, palette="okabe-ito")
 colours = hdg.get_palette("okabe-ito")
 x = np.linspace(0, 1, 25)
 y = 2 * x + 0.1 * np.sin(20 * x)

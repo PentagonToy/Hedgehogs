@@ -8,7 +8,7 @@ Examples assume `import hedgehogs as hdg`.
 | --- | --- | --- |
 | `hdg.Progress(...)` | Create manual or iterable progress | `Progress` |
 | `progress.update(...)` | Advance completed work | `None` |
-| `progress.set(...)` | Update reported metrics | `None` |
+| `progress.set_metrics(...)` | Update reported metrics | `None` |
 | `progress.set_description(...)` | Change the progress label | `None` |
 | `progress.finish()` | Complete output | `None` |
 | `progress.to_text()` | Render current progress as text | `str` |
@@ -66,6 +66,10 @@ Explicit `color` overrides `tone`. Invalid colours or tones raise `ValueError`. 
 | `error` | Failed operation |
 | `muted` | Secondary information |
 
+```python
+hdg.echo("Evaluation complete", tone="success")
+```
+
 ### `rule`
 
 Write a horizontal separator with an optional title.
@@ -80,20 +84,33 @@ hdg.rule(title="", *, width=None, file=None) -> None
 | `width` | `None` | Terminal width; automatic detection falls back to 80 columns |
 | `file` | `None` | Destination stream; `None` selects standard output |
 
-Returns `None`.
+```python
+hdg.rule("Summary")
+```
 
 ## Progress updates
 
 ```python
 progress.update(n=1)
 progress.set_description(desc)
-progress.set(**metrics)
+progress.set_metrics(**metrics)
 progress.finish()
 progress.to_text()
 progress.to_html()
 ```
 
-`update()` accepts a finite, non-negative amount. `set_description()` changes the label; `set()` records metrics for the next refresh. These methods return `None`. Text and HTML renderers return strings. A context manager calls `finish()` on exit, including after an exception.
+`update()` advances the counter. `set_description()` changes the label, and `set_metrics()` records metrics for the next refresh. These methods return `None`. Text and HTML renderers return strings. A context manager calls `finish()` on exit, including after an exception.
+
+```python
+progress = hdg.Progress(total=2, desc="Evaluating")
+progress.set_metrics(loss=0.12)
+progress.update()
+progress.set_description("Saving results")
+progress.update()
+progress.finish()
+text = progress.to_text()
+html = progress.to_html()
+```
 
 ## Package information
 

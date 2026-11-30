@@ -1,10 +1,12 @@
-"""Inside or outside legends for the current Matplotlib axes."""
+"""Inside or outside legends for Matplotlib axes and figures."""
 
 from numbers import Integral
 from typing import Any
 import warnings
 
 import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 from matplotlib.legend import Legend
 from matplotlib.transforms import Bbox, IdentityTransform
 
@@ -149,37 +151,40 @@ def _entry_style(handle):
     return values
 
 
-def legend(loc: Any = 'best', domain: str = 'inside', ncol: int = 1,
-           *, shared: bool = False, title: str | None = None) -> Legend:
-    """Return a styled legend for the current axes, inside or outside the plot.
+def legend(
+    loc: Any = 'best',
+    *,
+    placement: str = 'inside',
+    ncols: int = 1,
+    shared: bool = False,
+    title: str | None = None,
+    ax: Axes | None = None,
+    fig: Figure | None = None,
+) -> Legend:
+    """Return a styled legend for a panel or share it across a figure.
 
     Inside locations follow Matplotlib. Outside locations name the plot side:
     upper/lower locations sit above/below labels and titles, and center left/right
-    sit beside them. Outside best selects the right side. ncol sets column count.
-    shared collects unique labels across the current figure, aligned to its panels.
-    title is centred above the legend entries, independently of column count.
+    sit beside them. Outside best selects the right side. ncols sets column count.
+    Pass ax for a panel legend or fig with shared=True for a figure legend.
+    If omitted, use the current axes or current figure, respectively.
     """
-    aliases = {'inside': 'inside', 'in': 'inside', 'i': 'inside',
-               'outside': 'outside', 'out': 'outside', 'o': 'outside'}
-    if not isinstance(domain, str) or domain not in aliases:
-        raise ValueError("domain must be 'inside' ('in', 'i') or 'outside' ('out', 'o').")
-    domain = aliases[domain]
-    if isinstance(ncol, bool) or not isinstance(ncol, Integral) or ncol < 1:
-        raise ValueError('ncol must be a positive integer.')
+    if not isinstance(placement, str) or placement not in ('inside', 'outside'):
+        raise ValueError("placement must be 'inside' or 'outside'.")
+    if isinstance(ncols, bool) or not isinstance(ncols, Integral) or ncols < 1:
+        raise ValueError('ncols must be a positive integer.')
     if not isinstance(shared, bool):
         raise TypeError('shared must be True or False.')
     if title is not None and not isinstance(title, str):
         raise TypeError('title must be a string or None.')
-    if domain == 'inside' and not shared:
-        result = plt.legend(loc=loc, ncol=int(ncol), title=title, alignment='center')
-        result.get_title().set_multialignment('center')
-        return result
-    if domain == 'outside' and isinstance(loc, Integral):
+    if (shared and ax is not None) or (not shared and fig is not None):
+        raise ValueError('Use ax for a panel legend or fig with shared=True.')
+    if placement == 'outside' and isinstance(loc, Integral):
         loc = next((name for name, code in Legend.codes.items() if code == loc), None)
-    if domain == 'outside' and (not isinstance(loc, str) or loc not in _OUTSIDE):
+    if placement == 'outside' and (not isinstance(loc, str) or loc not in _OUTSIDE):
         raise ValueError('Outside legends require an upper, lower, left or right location.')
     if shared:
-        figure = plt.gcf()
+        figure = plt.gcf() if fig is None else fig
         panels = [ax for ax in figure.axes if ax.get_visible() and not hasattr(ax, '_colorbar')]
         entries: dict[str, Any] = {}
         for ax in panels:
@@ -191,7 +196,7 @@ def legend(loc: Any = 'best', domain: str = 'inside', ncol: int = 1,
                                       UserWarning, stacklevel=2)
                 else:
                     entries[label] = handle
-        result = _SharedLegend(figure, panels, list(entries.values()), list(entries), loc, domain, int(ncol), title)
+        result = _SharedLegend(figure, panels, list(entries.values()), list(entries), loc, placement, int(ncols), title)
         for previous in list(figure.legends):
             if isinstance(previous, _SharedLegend):
                 previous.remove()
@@ -199,9 +204,14 @@ def legend(loc: Any = 'best', domain: str = 'inside', ncol: int = 1,
         result._remove_method = figure.legends.remove
         figure.stale = True
         return result
-    axes = plt.gca()
+    axes = plt.gca() if ax is None else ax
+    if placement == 'inside':
+        result = axes.legend(loc=loc, ncols=int(ncols), title=title, alignment='center')
+        result.get_title().set_multialignment('center')
+        return result
+
     handles, labels = axes.get_legend_handles_labels()
-    result = _OutsideLegend(axes, handles, labels, _OUTSIDE[loc], int(ncol), title)
+    result = _OutsideLegend(axes, handles, labels, _OUTSIDE[loc], int(ncols), title)
     axes.legend_ = result
     result._remove_method = axes._remove_legend
     return result

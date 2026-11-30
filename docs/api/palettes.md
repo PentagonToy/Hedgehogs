@@ -46,6 +46,12 @@ For the default palette, `palette[0]` and `palette["blue"]` both return `"#0072B
 ## Assign series styles
 
 ```python
+colors = hdg.build_color_map(["baseline", "model"])
+ax.plot(x, baseline, label="Baseline", color=colors["baseline"])
+ax.plot(x, prediction, label="Model", color=colors["model"])
+```
+
+```python
 styles = hdg.build_style_map(["baseline", "model"])
 ax.plot(x, baseline, label="Baseline", **styles["baseline"])
 ax.plot(x, prediction, label="Model", **styles["model"])
@@ -74,6 +80,11 @@ hdg.Palette(names, colors)
 ```
 
 `names` and `colors` are ordered iterables. See [Select colours](#select-colours) for access and iteration. Use `register_palette()` to construct validated custom palettes.
+
+```python
+palette = hdg.Palette(["baseline", "model"], ["#0072B2", "#D55E00"])
+ax.plot(x, baseline, color=palette["baseline"])
+```
 
 ### `get_palette`
 

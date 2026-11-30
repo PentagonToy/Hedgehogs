@@ -19,8 +19,8 @@ Apply global Matplotlib presentation defaults and enable proportional sizing for
 
 ```python
 hdg.set_style(
-    base_fontsize=10.5, linewidth=1.1, figure_size=(2.24, 2.20),
-    subplot=None, use_tex=False, auto_scale=False,
+    base_fontsize=10.5, linewidth=1.1, figsize=(2.24, 2.20),
+    subplot_margins=None, use_tex=False, scale_on_setup=False,
     scale_exponent=0.5, palette="okabe-ito",
 )
 ```
@@ -29,14 +29,14 @@ hdg.set_style(
 | --- | --- | --- | --- |
 | `base_fontsize` | `float` | `10.5` | Body-text size in points before optional width scaling |
 | `linewidth` | `float` | `1.1` | Base stroke width before optional scaling |
-| `figure_size` | `tuple[float, float]` | `(2.24, 2.20)` | Reference canvas width and height in inches |
-| `subplot` | mapping or `None` | `None` | Overrides fixed `left`, `bottom`, `right`, or `top` fractions |
+| `figsize` | `tuple[float, float]` | `(2.24, 2.20)` | Reference canvas width and height in inches |
+| `subplot_margins` | mapping or `None` | `None` | Override the default `left`, `bottom`, `right` or `top` fractions. Passing a mapping disables automatic Hedgehogs margin fitting. |
 | `use_tex` | `bool` | `False` | Enable Matplotlib TeX rendering |
-| `auto_scale` | `bool` | `False` | Apply the initial width-based calculation; automatic resizing operates independently |
-| `scale_exponent` | `float` | `0.5` | Width-scaling exponent |
+| `scale_on_setup` | `bool` | `False` | Apply initial width-based scaling. Automatic resizing operates independently. |
+| `scale_exponent` | `float` | `0.5` | Exponent used for width-based scaling when `scale_on_setup=True` |
 | `palette` | `str` | `"okabe-ito"` | Registered palette name |
 
-Filled markers receive black outlines unless overridden; unfilled markers use one stroke colour. New single panels scale relative to `figure_size`, while grids retain configured point sizes. See [Presentation rules](../developer/presentation.md).
+Filled markers receive black outlines unless overridden; unfilled markers use one stroke colour. New single panels scale relative to `figsize`, while grids retain configured point sizes. See [Presentation rules](../developer/presentation.md).
 
 ### `reset_style`
 
@@ -46,7 +46,13 @@ Stop automatic figure sizing and restore Matplotlib defaults.
 hdg.reset_style() -> None
 ```
 
-Returns `None`.
+```python
+hdg.set_style(palette="okabe-ito")
+fig, ax = plt.subplots()
+ax.plot([0, 1, 2], [0, 1, 4])
+hdg.plots.show(fig=fig)
+hdg.reset_style()
+```
 
 ### `figsize`
 
@@ -69,7 +75,7 @@ Create figures and axes with Matplotlib:
 
 ```python
 size = hdg.figsize("science", "double")
-hdg.set_style(figure_size=size)
+hdg.set_style(figsize=size)
 fig, axes = plt.subplots(2, 2, figsize=size, layout="constrained")
 ```
 
@@ -77,7 +83,13 @@ Use Matplotlib's `gridspec_kw`, `sharex`, `sharey` and `layout` for panel geomet
 
 ## `figures.align`
 
-Match the position and physical size of plotting boxes across separate figures. Supply a list or tuple of at least two distinct Matplotlib figures with the same `figsize`.
+Match the position and physical size of plotting boxes across separate figures. Supply an iterable of at least two distinct Matplotlib figures with the same `figsize`.
+
+```python
+hdg.figures.align(figures) -> None
+```
+
+In this example, `x_input` contains the shared sample positions, each `Phi_*` array contains one response per sample and `FIG_SIZE` is the common width and height in inches.
 
 ```python
 figures = []

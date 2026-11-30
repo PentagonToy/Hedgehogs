@@ -33,13 +33,12 @@ hdg.Table(title="Analysis", columns=None, mode="static", *, formatters=None)
 | --- | --- | --- |
 | `static` | None | Written by `show()` |
 | `live` | Updated in a terminal or notebook | Written once by `finish()` |
-| `dynamic` | Same behaviour as `live` | Written once by `finish()` |
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
 | `title` | `"Analysis"` | Display title |
 | `columns` | `None` | Column names; defaults to `Parameter`, `Value`, and `Unit` |
-| `mode` | `"static"` | `static`, `live`, or `dynamic` |
+| `mode` | `"static"` | `static` or `live` |
 | `formatters` | `None` | Mapping by column name or index, or sequence in column order |
 
 Unknown modes raise `ValueError`. Formatters accept column names, indices or an ordered sequence; values contain format specifications or callables.
@@ -63,7 +62,7 @@ Returns an independent table without the pandas index. Missing columns raise `Ke
 | `dataframe` | pandas or Polars DataFrame | Required | Source exposing `columns` and its native row iterator |
 | `title` | `str` | `"Analysis"` | Display title |
 | `columns` | iterable of `str` or `None` | `None` | Selected columns in display order; `None` uses every source column |
-| `mode` | `str` | `"static"` | `static`, `live`, or `dynamic` |
+| `mode` | `str` | `"static"` | `static` or `live` |
 | `formatters` | mapping, sequence, or `None` | `None` | Existing `Table` formatting rules |
 
 ## Example
@@ -90,6 +89,13 @@ Rows accept separate values or one list or tuple. Width mismatches raise `ValueE
 
 `show()` renders a static table. Live tables refresh during row changes and emit their final state through `finish()`; redirected output suppresses intermediate updates.
 
+```python
+live_table = hdg.Table("Convergence", columns=["Step", "Error"], mode="live")
+live_table.add_row(1, 0.04)
+live_table.update_row(0, 2, 0.02)
+live_table.finish()
+```
+
 ## Rendering and export
 
 ```python
@@ -107,6 +113,13 @@ table.to_latex(path=None, *, caption=None, label=None)
 | `label` | `None` | Optional LaTeX cross-reference label |
 
 `to_text()` and `to_html()` return strings. CSV writes headers and formatted rows, returning a `Path`. LaTeX returns a string and optionally writes it; include `booktabs` in the document.
+
+```python
+text = table.to_text(width=60)
+html = table.to_html()
+csv_path = table.to_csv("results.csv")
+latex = table.to_latex(caption="Model comparison", label="tab:models")
+```
 
 ## `Table.to_dataframe`
 

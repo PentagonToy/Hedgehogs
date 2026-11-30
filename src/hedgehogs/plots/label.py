@@ -105,8 +105,8 @@ class _PanelLabel(Text):
 def label(
     labels: Sequence[str] | str | None = None,
     *,
-    bullets: str | None = 'a',
-    axes: Any = None,
+    numbering: str | None = 'letters',
+    ax: Any = None,
     loc: str = 'upper left',
     halo: bool = True,
     box: bool = False,
@@ -116,17 +116,16 @@ def label(
 ) -> list[Text]:
     """Label selected panels, defaulting to the current figure's visible axes.
 
-    Use bullets='a' for a), b), ...; '1' for numbers; None for literal labels.
+    Use numbering='letters' for a), b), ...; 'numbers' for 1), 2), ...;
+    None for literal labels.
     Accept a single axes, nested axes or a NumPy grid without flattening.
     halo adds a contrasting outline; box adds a translucent white background.
     Automatic colour uses the axes background
     and images at the label anchor. Repeated calls update existing labels.
     Return editable Text artists. Explicit color and fontsize remain available.
     """
-    aliases = {'a': 'a', 'alphabet': 'a', 'alpha': 'a',
-               '1': '1', 'n': '1', 'number': '1', 'numbers': '1'}
-    if bullets is not None and (not isinstance(bullets, str) or bullets not in aliases):
-        raise ValueError("bullets must be 'a', '1' or None.")
+    if numbering is not None and (not isinstance(numbering, str) or numbering not in ('letters', 'numbers')):
+        raise ValueError("numbering must be 'letters', 'numbers', or None.")
     if not isinstance(loc, str) or loc not in _LOCATIONS:
         raise ValueError('loc must name an upper, centre or lower panel position.')
     if not isinstance(halo, bool):
@@ -149,7 +148,7 @@ def label(
         except TypeError as error:
             raise TypeError('axes must contain Matplotlib axes.') from error
 
-    selected = ((plt.gcf().axes if plt.get_fignums() else []) if axes is None else flatten(axes))
+    selected = ((plt.gcf().axes if plt.get_fignums() else []) if ax is None else flatten(ax))
     panels = list(dict.fromkeys(ax for ax in selected if ax.get_visible() and not hasattr(ax, '_colorbar')))
     names = [''] * len(panels) if labels is None else ([labels] if isinstance(labels, str) else list(labels))
     if len(names) != len(panels) or any(not isinstance(name, str) for name in names):
@@ -160,7 +159,9 @@ def label(
     Text(fontsize=size, fontweight=fontweight)
     result: list[Text] = []
     for index, (ax, name) in enumerate(zip(panels, names), 1):
-        prefix = '' if bullets is None else ((_alphabet(index) if aliases[bullets] == 'a' else str(index)) + ')')
+        prefix = ''
+        if numbering is not None:
+            prefix = (_alphabet(index) if numbering == 'letters' else str(index)) + ')'
         content = ' '.join(part for part in (prefix, name) if part)
         artist = next((text for text in ax.texts if isinstance(text, _PanelLabel)), None)
         if artist is None:
