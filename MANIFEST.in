@@ -1,7 +1,7 @@
 include CHANGELOG.md
 include mkdocs.yml
 include requirements-docs.txt
-recursive-include docs *.md *.svg *.css *.js
+recursive-include docs *.md *.png *.svg *.css *.js
 recursive-include others *.svg *.json
 recursive-include tutorials *.ipynb
 recursive-include tools *.py *.md

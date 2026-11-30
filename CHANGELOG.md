@@ -2,10 +2,19 @@
 
 ## 0.1.0 — 30 November 2026
 
-- Rename the plotting helpers to `plots.grid()` and `plots.minor_ticks()`. Both use the same `axis` selector. Add explicit axes and figure selection to legends and explicit axes selection to decision regions.
-- Use `ax` and `numbering` for panel labels, and `placement` and `ncols` for legends. Remove the former panel and colour-bar helpers and their duplicate `figures` paths. `figures.align()` remains available there.
-- Rename style options to `figsize`, `subplot_margins` and `scale_on_setup`. Use `Progress.set_metrics()` for metrics and `Table(mode="live")` for live output.
-- See [Migrating to 0.1.0](docs/migration.md) for replacement calls and guidance for custom panel labels and colour bars.
+See [Migrating to 0.1.0](docs/migration.md) for replacement calls and guidance on preserving custom panel labels and colour-bar styles.
+
+### Breaking API changes
+
+- Use `plots.grid()` and `plots.minor_ticks()` in place of `apply_grid()` and `enable_minor_ticks()`. Both accept `axis="x"`, `"y"` or `"both"`. The minor-tick helper updates only the selected linear axes.
+- Use `ax` and `numbering` for panel labels, and `placement` and `ncols` for legends. Replace `annotate_panels()` with `plots.label()` and pass colour-bar labels to Matplotlib. Use `plots` for panel adjustments and `figures.align()` for alignment across figures.
+- Rename the style options to `figsize`, `subplot_margins` and `scale_on_setup`. Set progress metrics with `Progress.set_metrics()` and use `Table(mode="live")` for live output.
+
+### Plotting and examples
+
+- Target a specific axes with `plots.legend(ax=...)` or `plots.decision_regions(ax=...)`. Use `plots.legend(shared=True, fig=...)` for a shared legend on a specific figure.
+- Show a horizontal grid in the line example and enlarge the reaction-front example by focusing on the front while preserving equal physical axis scales and a shared colour scale per row.
+- Include the gallery previews in the source distribution so the gallery can be built from the published source archive.
 
 ## 0.0.7 — 17 November 2026
 
