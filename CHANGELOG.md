@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Save the full finished canvas by default, matching the standard `plots.show()` display. Pass `bbox_inches="tight"` to fit export bounds to visible content.
+- Match default legend borders to the configured axes border width during display and export, even if Matplotlib's patch linewidth changes after the legend is created. Preserve custom legend border widths.
+
 ## 0.1.0 — 30 November 2026
 
 See [Migrating to 0.1.0](docs/migration.md) for replacement calls and guidance on preserving custom panel labels and colour-bar styles.

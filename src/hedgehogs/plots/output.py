@@ -16,7 +16,7 @@ def save(
     formats: Iterable[str] | None = None,
     dpi: float = 300,
     transparent: bool = False,
-    bbox_inches: str | None = "tight",
+    bbox_inches: str | None = None,
     metadata: Mapping[str, Any] | None = None,
     close: bool = False,
     **savefig_kw: Any,
@@ -27,6 +27,8 @@ def save(
     selects outputs and defaults to PDF and PNG. Return a tuple of written Paths.
     An extension combined with formats raises ValueError; an absent current
     figure also raises ValueError without creating an empty figure.
+    By default, export the full finished canvas used by show(). Pass
+    ``bbox_inches="tight"`` to set the output bounds from the visible content.
 
     Examples: ``save("figure.pdf")`` or ``save("figure", fig=fig,
     formats=("pdf", "png"))``. Explicit Matplotlib save options remain available.

@@ -303,11 +303,11 @@ Export a figure to one or more files.
 ```python
 hdg.plots.save(
     filename, *, fig=None, formats=None, dpi=300, transparent=False,
-    bbox_inches="tight", metadata=None, close=False, **savefig_kw,
+    bbox_inches=None, metadata=None, close=False, **savefig_kw,
 )
 ```
 
-Finish the figure, write each requested format, and return paths in format order. The finishing step matches `hdg.plots.show()`; see the [show reference](plots.md#plotsshow).
+Finish the figure, write each requested format, and return paths in format order. The default saves the full finished canvas shown by `hdg.plots.show()` with the standard display settings. Use `bbox_inches="tight"` to fit the export bounds to the content. See the [show reference](plots.md#plotsshow).
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
@@ -316,7 +316,7 @@ Finish the figure, write each requested format, and return paths in format order
 | `formats` | `None` | Without an extension: format name or non-empty iterable; `None` writes PDF and PNG |
 | `dpi` | `300` | Raster resolution |
 | `transparent` | `False` | Transparent figure and axes backgrounds |
-| `bbox_inches` | `"tight"` | Crop to content. `None` saves the full canvas at its dimensions after finishing. |
+| `bbox_inches` | `None` | Save the full canvas at its dimensions after finishing. `"tight"` fits the export bounds to the content. |
 | `metadata` | `None` | Format-specific metadata |
 | `close` | `False` | Close the figure after all exports succeed |
 | `**savefig_kw` | Empty | Additional Matplotlib `savefig()` options |
@@ -326,8 +326,8 @@ An omitted `fig` requires an open figure; otherwise saving raises `ValueError`. 
 Missing directories are created. Backend and filesystem errors propagate; a later export failure may leave earlier files on disk.
 
 ```python
-paths = hdg.plots.save("figures/result.pdf", bbox_inches=None)
-paths = hdg.plots.save("figures/result", fig=fig, formats=("pdf", "png"), bbox_inches=None)
+paths = hdg.plots.save("figures/result.pdf", fig=fig)
+paths = hdg.plots.save("figures/cropped", fig=fig, formats=("pdf", "png"), bbox_inches="tight")
 ```
 
 <a id="compatibility-helpers"></a>

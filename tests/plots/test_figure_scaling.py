@@ -310,7 +310,9 @@ def test_default_colourbar_stays_on_the_fixed_canvas_without_tight_layout():
         assert ax.xaxis.label.get_fontsize() == pytest.approx(fontsize)
 
 
-def test_inline_notebook_display_preserves_canvas_and_reset_restores_crop(monkeypatch):
+def test_inline_notebook_display_and_default_save_preserve_canvas(monkeypatch, tmp_path):
+    from base64 import b64decode
+    from IPython import display
     from IPython.core.interactiveshell import InteractiveShell
     from matplotlib_inline.backend_inline import InlineBackend
     from PIL import Image
@@ -327,13 +329,25 @@ def test_inline_notebook_display_preserves_canvas_and_reset_restores_crop(monkey
         hdg.set_style()
         fig, ax = plt.subplots()
         ax.plot([0, 1], [0, 1])
-        data, _ = configuration.shell.display_formatter.format(fig)
-        payload = data['image/png']
-        if isinstance(payload, str):
-            from base64 import b64decode
-            payload = b64decode(payload)
-        with Image.open(io.BytesIO(payload)) as image:
-            assert image.size == (336, 330)
+        fig.text(1.02, .5, "Outside the canvas")
+
+        shown = []
+
+        def capture(figure):
+            data, _ = configuration.shell.display_formatter.format(figure)
+            payload = data['image/png']
+            shown.append(b64decode(payload) if isinstance(payload, str) else payload)
+
+        monkeypatch.setattr(display, "display", capture)
+        hdg.plots.show(fig=fig)
+        payload, = shown
+        saved, = hdg.plots.save(tmp_path / "default.png", fig=fig, dpi=fig.dpi)
+        cropped, = hdg.plots.save(tmp_path / "tight.png", fig=fig, dpi=fig.dpi, bbox_inches="tight")
+        with Image.open(io.BytesIO(payload)) as shown_image, Image.open(saved) as saved_image:
+            assert shown_image.size == saved_image.size == (336, 330)
+            assert shown_image.tobytes() == saved_image.tobytes()
+        with Image.open(cropped) as cropped_image:
+            assert cropped_image.width > 336
         hdg.reset_style()
         assert configuration.print_figure_kwargs['bbox_inches'] == 'tight'
     finally:
