@@ -192,6 +192,37 @@ def test_shared_frame_matches_panel_legend_and_retains_explicit_edits(tmp_path):
     assert shared.get_frame().get_linewidth() == pytest.approx(2.7)
 
 
+@pytest.mark.parametrize("output", ["show", "save"])
+def test_output_uses_legend_frame_defaults_from_creation(output, monkeypatch, tmp_path):
+    figure_size = (6, 4)
+    hdg.set_style(figsize=figure_size)
+    fig, (left, right) = plt.subplots(1, 2, figsize=figure_size, layout="constrained")
+    left.plot([0, 1], label="Left")
+    right.plot([1, 0], label="Right")
+    default = hdg.plots.legend(ax=left, loc="upper left")
+    custom = hdg.plots.legend(ax=right, loc="upper left")
+    shared = fig.legend(loc="lower center")
+    custom.get_frame().set_linewidth(1.0)
+
+    def check_frames():
+        assert default.get_frame().get_linewidth() == pytest.approx(1.4)
+        assert shared.get_frame().get_linewidth() == pytest.approx(1.4)
+        assert custom.get_frame().get_linewidth() == pytest.approx(1.0)
+
+    with plt.rc_context({"patch.linewidth": 1.0}):
+        if output == "show":
+            from IPython import display
+
+            monkeypatch.setattr(plt, "get_backend", lambda: "inline")
+            monkeypatch.setattr(display, "display", lambda _: check_frames())
+            hdg.plots.show(fig=fig)
+        else:
+            path = tmp_path / "legend.png"
+            hdg.plots.save(path, fig=fig)
+            assert path.is_file()
+        check_frames()
+
+
 def test_shared_single_panel_typography_matches_local_legend():
     from hedgehogs.plots.presentation import prepare
     hdg.set_style()

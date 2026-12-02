@@ -17,6 +17,7 @@ from hedgehogs.plots.presentation import prepare
 
 
 METHODS = [(Figure, name) for name in ('__init__', 'draw', 'tight_layout', 'savefig', 'colorbar')]
+METHODS.append((Legend, '__init__'))
 METHODS += [(Axes, name) for name in ('scatter', 'set_xlabel', 'set_ylabel', 'set_title',
                                     'set_xticklabels', 'set_yticklabels', 'bar_label',
                                     'legend', 'tick_params', 'plot', 'bar')]

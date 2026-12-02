@@ -115,8 +115,12 @@ def refine_presentation(figure, state, annotations) -> None:
     legend_size = points(plt.rcParams['legend.fontsize'])
     legend_title_size = points(plt.rcParams['legend.title_fontsize'] or plt.rcParams['font.size'])
 
+    def style_legend_frame(legend):
+        default_linewidth = getattr(legend, '_hedgehogs_default_frame_linewidth', patch_width)
+        stroke(legend.get_frame(), 'linewidth', default_linewidth, frame_width)
+
     def style_legend(legend, factor):
-        stroke(legend.get_frame(), 'linewidth', patch_width, frame_width)
+        style_legend_frame(legend)
         target = label_size * factor
         for text in legend.get_texts():
             font(text, legend_size, target)
@@ -278,4 +282,4 @@ def refine_presentation(figure, state, annotations) -> None:
                              for ax in legend._panels if ax in axes]
             style_legend(legend, min(panel_factors, default=1.))
         else:
-            stroke(legend.get_frame(), 'linewidth', patch_width, frame_width)
+            style_legend_frame(legend)

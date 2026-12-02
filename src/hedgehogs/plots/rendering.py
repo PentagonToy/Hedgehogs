@@ -751,7 +751,7 @@ def _configure_inline() -> None:
     configuration.print_figure_kwargs = {**configuration.print_figure_kwargs, "bbox_inches": None}
 
 
-_font_methods: dict[str, tuple[Callable, Callable]] = {}
+_artist_methods: dict[tuple[type, str], tuple[Callable, Callable]] = {}
 
 
 def _font_option(args: tuple[Any, ...], kwargs: dict[str, Any]) -> bool:
@@ -825,8 +825,20 @@ def enable(reference_size: tuple[float, float], *, manage_margins: bool = True) 
                  'set_yticklabels', 'bar_label', 'legend', 'tick_params', 'plot', 'bar', 'text'):
         original = getattr(Axes, name)
         installed = _font_method(name, original, generation)
-        _font_methods[name] = (original, installed)
+        _artist_methods[Axes, name] = (original, installed)
         setattr(Axes, name, installed)
+    original_legend_init = Legend.__init__
+
+    @wraps(original_legend_init)
+    def initialise_legend(legend, *args, **kwargs):
+        if generation is not _hook_generation:
+            return original_legend_init(legend, *args, **kwargs)
+        default_linewidth = float(plt.rcParams["patch.linewidth"])
+        original_legend_init(legend, *args, **kwargs)
+        setattr(legend, "_hedgehogs_default_frame_linewidth", default_linewidth)
+
+    _artist_methods[Legend, "__init__"] = (original_legend_init, initialise_legend)
+    setattr(Legend, "__init__", initialise_legend)
     original_init = _original_init
     original_draw = _original_draw
     original_tight_layout = _original_tight_layout
@@ -974,10 +986,10 @@ def disable() -> None:
     global _inline_configuration
     _hook_generation = None
     _reference_size = None
-    for name, (original, installed) in _font_methods.items():
-        if getattr(Axes, name) is installed:
-            setattr(Axes, name, original)
-    _font_methods.clear()
+    for (owner, name), (original, installed) in _artist_methods.items():
+        if getattr(owner, name) is installed:
+            setattr(owner, name, original)
+    _artist_methods.clear()
     if _inline_configuration is not None:
         configuration, previous = _inline_configuration
         current = dict(configuration.print_figure_kwargs)
