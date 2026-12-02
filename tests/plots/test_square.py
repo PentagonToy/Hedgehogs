@@ -71,7 +71,7 @@ def test_square_title_stays_inside_tight_export(extension, tmp_path):
             cropped_bounds.append((ax.title.get_window_extent(event.renderer).frozen(), fig.bbox.frozen()))
 
     fig.canvas.mpl_connect('draw_event', inspect)
-    hdg.plots.save(tmp_path / f'wine.{extension}', dpi=300, transparent=True)
+    hdg.plots.save(tmp_path / f'wine.{extension}', dpi=300, transparent=True, bbox_inches='tight')
     assert cropped_bounds
     for title, canvas in cropped_bounds:
         assert title.x0 >= canvas.x0 - 1
