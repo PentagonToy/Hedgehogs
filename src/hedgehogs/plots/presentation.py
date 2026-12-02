@@ -509,6 +509,18 @@ def prepare(fig: Figure) -> None:
     target._hedgehogs_finish_layout_locked = False
     _retain_edits(target)
     target._hedgehogs_finished = True
+    # GridSpec column indices are local to each grid.
+    subplot_grids: dict[Any, list[Axes]] = {}
+    for ax in target.axes:
+        if not ax.get_visible() or ax.name != 'rectilinear' or hasattr(ax, '_colorbar'):
+            continue
+        spec = getattr(ax, 'get_subplotspec', lambda: None)()
+        if spec is not None:
+            subplot_grids.setdefault(spec.get_gridspec(), []).append(ax)
+    for axes in subplot_grids.values():
+        owner = axes[0].get_figure()
+        if owner is not None and len(axes) > 1:
+            owner.align_ylabels(axes)
     state = getattr(target, '_hedgehogs_style', None)
     ordinary = all(getattr(ax, 'get_subplotspec', lambda: None)() is not None
                    and not any(getattr(artist, '_hedgehogs_fixed_size', False) for artist in ax.findobj())

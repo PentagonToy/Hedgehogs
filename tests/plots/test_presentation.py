@@ -120,6 +120,41 @@ def test_repeated_preparation_and_exports_do_not_drift(tmp_path):
     assert ax.get_position().bounds == pytest.approx(initial[0])
 
 
+@pytest.mark.parametrize('output', ['show', 'save'])
+def test_output_aligns_ylabels_by_column_and_preserves_manual_position(output, monkeypatch, tmp_path):
+    fig, grid = plt.subplots(2, 2, figsize=(7, 7), sharex=True, layout='constrained')
+    axes = grid.ravel()
+    for ax, ticks in zip(axes, ([0, 3], [0, 2], [0, 400], [0, 0.6]), strict=True):
+        ax.plot([0, 1], [0, ticks[-1]], label='Samples')
+        ax.set_yticks(ticks)
+        ax.set_ylabel('Response')
+    hdg.plots.square(ax=axes)
+    legend = hdg.plots.legend(
+        fig=fig, shared=True, placement='outside', loc='upper center', ncols=3,
+    )
+
+    if output == 'show':
+        monkeypatch.setattr(fig.canvas.manager, 'show', lambda: None)
+        hdg.plots.show(fig=fig, block=False)
+    else:
+        hdg.plots.save(tmp_path / 'aligned.png', fig=fig, dpi=100)
+
+    left_upper, right_upper, left_lower, right_lower = axes
+    assert left_upper.yaxis.label.get_window_extent().x0 == pytest.approx(
+        left_lower.yaxis.label.get_window_extent().x0,
+    )
+    assert right_upper.yaxis.label.get_window_extent().x0 == pytest.approx(
+        right_lower.yaxis.label.get_window_extent().x0,
+    )
+    panel_center = (left_upper.bbox.x0 + right_lower.bbox.x1) / 2
+    legend_box = legend.get_window_extent()
+    assert (legend_box.x0 + legend_box.x1) / 2 == pytest.approx(panel_center)
+
+    right_upper.yaxis.set_label_coords(-0.2, 0.5)
+    prepare(fig)
+    assert right_upper.yaxis.label.get_position() == (-0.2, 0.5)
+
+
 @pytest.mark.presentation_smoke
 def test_explicit_fonts_markers_and_legend_anchor_are_preserved():
     fig, ax = plt.subplots(figsize=(6.72, 4.4))

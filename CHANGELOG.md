@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Align automatic y-axis labels within each subplot column when displaying or saving a figure. Preserve manually set label coordinates.
+
 ## 0.1.1 — 2 December 2026
 
 - Save the full finished canvas by default, matching the standard `plots.show()` display. Pass `bbox_inches="tight"` to fit export bounds to visible content.
