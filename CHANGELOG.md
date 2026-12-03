@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 — 3 December 2026
 
 - Align automatic y-axis labels within each subplot column when displaying or saving a figure. Preserve manually set label coordinates.
 
